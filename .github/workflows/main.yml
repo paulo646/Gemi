@@ -1,0 +1,41 @@
+name: Instalação Automática do AnyDesk
+
+# Este workflow será iniciado manualmente por você (via botão "Run workflow")
+on:
+  workflow_dispatch:
+
+jobs:
+  setup_and_install:
+    # Usamos o Windows, que é o ambiente padrão para AnyDesk
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar o Instalador
+        shell: powershell
+        run: |
+          # Define a URL do instalador
+          $url = "https://download.anydesk.com/AnyDesk.exe"
+          $outputPath = "AnyDesk.exe"
+          
+          Write-Host "Baixando AnyDesk..."
+          Invoke-WebRequest -Uri $url -OutFile $outputPath
+
+      - name: Instalar e Iniciar AnyDesk
+        shell: powershell
+        run: |
+          # Instala o AnyDesk silenciosamente no ambiente do Runner
+          Write-Host "Instalando AnyDesk..."
+          & .\AnyDesk.exe --install "C:\Program Files (x86)\AnyDesk"
+          
+          # Espera um momento para a instalação finalizar
+          Start-Sleep -Seconds 5
+          
+          # Inicia o AnyDesk para gerar o ID de conexão.
+          Write-Host "Iniciando AnyDesk..."
+          Start-Process -FilePath "C:\Program Files (x86)\AnyDesk\AnyDesk.exe"
+          
+          # Permite que o processo rode por mais tempo
+          Start-Sleep -Seconds 30
+
+      - name: Status de Conclusão
+        run: echo "## A instalação do AnyDesk foi concluída na VM temporária!"
